@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rentric — EV Rental Waitlist</title>
+  <style>
+    :root {
+      --bg: #071a3d;
+      --bg-2: #0d2f73;
+      --panel: rgba(255,255,255,0.08);
+      --panel-border: rgba(255,255,255,0.12);
+      --text: #f4f8ff;
+      --muted: #b8c8ea;
+      --accent: #3a86ff;
+      --accent-2: #0b4cc2;
+      --success: #78b7ff;
+      --shadow: 0 20px 60px rgba(0,0,0,0.28);
+      --radius: 22px;
+      --max: 1140px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(58,134,255,0.35), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(96,165,250,0.18), transparent 30%),
+        linear-gradient(135deg, var(--bg), var(--bg-2));
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      font-size: 1.2rem;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+    .button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      box-shadow: 0 14px 32px rgba(58,134,255,0.35);
+    }
+    .button.secondary {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 42px 0 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.6rem);
+      line-height: 0.96;
+      margin: 0 0 18px;
+      letter-spacing: -0.04em;
+      max-width: 12ch;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff, #9bc5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 0 0 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stat {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      min-width: 130px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.18rem;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .hero-card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -50px auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(58,134,255,0.38), transparent 65%);
+      filter: blur(10px);
+    }
+
+    .app-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .phone {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(230,239,255,0.95));
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.25);
+      min-height: 300px;
+    }
+
+    .screen {
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 280px;
+      background: linear-gradient(180deg, #edf4ff, #dcecff);
+      color: #103067;
+      position: relative;
+    }
+
+    .screen-header {
+      padding: 14px 14px 10px;
+      font-size: 0.82rem;
+      color: #5d729d;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .car-card {
+      margin: 0 12px 12px;
+      background: white;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(16,48,103,0.08);
+    }
+
+    .car-image {
+      height: 88px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7db7ff, #1d4ed8);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .car-image::before {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 30px;
+      background: white;
+      border-radius: 30px 40px 18px 18px;
+      left: 18px;
+      bottom: 18px;
+      box-shadow: 0 0 0 8px rgba(255,255,255,0.12);
+    }
+
+    .car-image::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #163f98;
+      border-radius: 50%;
+      left: 34px;
+      bottom: 12px;
+      box-shadow: 56px 0 0 #163f98;
+    }
+
+    .line, .pill, .mini-card {
+      border-radius: 999px;
+      background: #d8e7ff;
+    }
+
+    .line { height: 10px; margin: 8px 0; }
+    .pill {
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      background: linear-gradient(135deg, #3a86ff, #0b4cc2);
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    section {
+      padding: 28px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin: 0;
+      max-width: 58ch;
+      line-height: 1.7;
+    }
+
+    .grid-3, .grid-2, .steps, .faq {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+
+    .card {
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 14px 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .card p, .card li {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, rgba(58,134,255,0.24), rgba(58,134,255,0.08));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .waitlist {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .form-wrap {
+      padding: 26px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(58,134,255,0.18);
+      color: #d8e7ff;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .waitlist h3 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+      letter-spacing: -0.03em;
+    }
+
+    .waitlist p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.94rem;
+      color: #dce8ff;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border-radius: 14px;
+      padding: 15px 16px;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    input::placeholder { color: #a7b8d8; }
+
+    .fine-print {
+      font-size: 0.85rem;
+      color: #a9badc;
+      line-height: 1.6;
+    }
+
+    .success {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(120,183,255,0.14);
+      border: 1px solid rgba(120,183,255,0.24);
+      color: #e8f2ff;
+    }
+
+    .side-panel {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .side-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at bottom right, rgba(58,134,255,0.3), transparent 34%);
+      pointer-events: none;
+    }
+
+    .side-panel ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .side-panel li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8dc0ff, #2e6fff);
+      box-shadow: 0 0 20px rgba(58,134,255,0.6);
+      flex: 0 0 auto;
+    }
+
+    .faq .card h3 { margin-top: 0; }
+
+    .footer {
+      padding: 30px 0 46px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .waitlist, .grid-3, .grid-2, .steps {
+        grid-template-columns: 1fr;
+      }
+      .app-preview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .section-head { align-items: start; flex-direction: column; }
+      h1 { max-width: 14ch; }
+    }
+
+    @media (max-width: 720px) {
+      .nav { flex-wrap: wrap; }
+      .nav-links { width: 100%; overflow-x: auto; }
+      .app-preview { grid-template-columns: 1fr; }
+      .phone { min-height: auto; }
+      .container { width: min(var(--max), calc(100% - 24px)); }
+      .hero { padding-top: 18px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="Rentric home">
+        <img src="./rentric-logo.png" alt="Rentric Logo" width="120">
+        <span>Rentric</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#waitlist">Waitlist</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a href="#waitlist" class="button secondary">Join early access</a>
+    </nav>
+
+    <header class="hero" id="top">
+      <div>
+        <div class="eyebrow">⚡ EV-only marketplace • Boston launch</div>
+        <h1><span class="gradient-text">Drive electric</span> without the commitment.</h1>
+        <p>
+          Rentric is the EV-only rental marketplace that helps drivers access electric cars on demand and gives owners a smarter way to monetize idle vehicles.
+        </p>
+        <div class="hero-actions">
+          <a href="#waitlist" class="button primary">Join the waitlist</a>
+          <a href="#features" class="button secondary">See the product</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>EV-only</strong> Focused marketplace</div>
+          <div class="stat"><strong>Boston first</strong> City-by-city launch</div>
+          <div class="stat"><strong>P2P model</strong> Scalable supply</div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:.85rem;color:#c9d7f4;">Product preview</div>
+            <div style="font-size:1.25rem;font-weight:800;">Rentric mobile experience</div>
+          </div>
+          <div style="padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:.82rem;color:#d8e7ff;">Coming soon</div>
+        </div>
+        <div class="app-preview">
+          <div class="phone">
+            <div class="screen">
+              <div class="screen-header"><span>9:41</span><span>Browse EVs</span></div>
+              <div class="car-card">
+                <div class="car-image"></div>
+                <div style="font-weight:800;">Tesla Model 3</div>
+                <div class="line" style="width:72%"></div>
+                <div class="line" style="width:48%"></div>
+                <div class="pill">Book now</div>
+              </div>
+              <div class="car-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-weight:800;">Hyundai Ioniq 5</div>
+                    <div style="font-size:.82rem;color:#5d729d;">Fast charging • 280 mi</div>
+                  </div>
+                  <div style="font-weight:800;">$74</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone">
+            <div class="screen">
+              <div class="screen-header"><span>9:41</span><span>Booking</span></div>
+              <div class="car-card">
+                <div class="car-image"></div>
+                <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+                  <div style="font-weight:800;">Polestar 2</div>
+                  <div style="font-weight:800;color:#0b4cc2;">$82/day</div>
+                </div>
+                <div class="line" style="width:60%"></div>
+                <div class="line" style="width:86%"></div>
+                <div class="line" style="width:52%"></div>
+                <div class="pill" style="width:100%;border-radius:12px;">Confirm booking</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone">
+            <div class="screen">
+              <div class="screen-header"><span>9:41</span><span>Owner dashboard</span></div>
+              <div class="car-card">
+                <div style="font-size:.82rem;color:#5d729d;">This month</div>
+                <div style="font-weight:900;font-size:1.5rem;">$1,420</div>
+                <div class="line" style="width:90%"></div>
+                <div class="line" style="width:75%"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+                  <div class="mini-card" style="padding:12px;border-radius:14px;background:#e8f0ff;">
+                    <div style="font-size:.8rem;color:#5d729d;">Trips</div>
+                    <div style="font-weight:800;margin-top:4px;">18</div>
+                  </div>
+                  <div class="mini-card" style="padding:12px;border-radius:14px;background:#e8f0ff;">
+                    <div style="font-size:.8rem;color:#5d729d;">Rating</div>
+                    <div style="font-weight:800;margin-top:4px;">4.9</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="section-head">
+        <div>
+          <h2>Why Rentric</h2>
+        </div>
+        <p>
+          Built for drivers who want convenient access to EVs, and for owners who want a clean, modern platform that understands electric mobility.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon">⚡</div>
+          <h3>EV-only inventory</h3>
+          <p>Every listing is electric, making search, pricing, charging expectations, and user trust much simpler than broad rental marketplaces.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📱</div>
+          <h3>Mobile-first booking</h3>
+          <p>Browse nearby EVs, compare range and charging info, and lock in a trip in a streamlined app experience.</p>
+        </div>
+        <div class="card">
+          <div class="icon">💸</div>
+          <h3>Owner earnings dashboard</h3>
+          <p>Hosts can monitor trip revenue, manage availability, and optimize pricing from one clean control panel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="section-head">
+        <div>
+          <h2>How it works</h2>
+        </div>
+        <p>Simple enough for first-time EV renters, scalable enough for a marketplace launch in Boston and beyond.</p>
+      </div>
+
+      <div class="steps">
+        <div class="card">
+          <div class="icon">1</div>
+          <h3>Join early access</h3>
+          <p>Drivers and EV owners sign up for launch updates, pilot access, and onboarding priority.</p>
+        </div>
+        <div class="card">
+          <div class="icon">2</div>
+          <h3>Browse or list</h3>
+          <p>Drivers search by range, charging speed, and location. Owners add photos, availability, and pricing.</p>
+        </div>
+        <div class="card">
+          <div class="icon">3</div>
+          <h3>Drive electric</h3>
+          <p>Book, unlock, and manage trips in one place while Rentric handles the marketplace experience.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="waitlist">
+        <div class="panel form-wrap" id="waitlist">
+          <div class="badge">Early access</div>
+          <h3>Get on the Rentric waitlist</h3>
+          <p>Be first to hear about launch cities, pilot invites, and early host perks. This demo form saves signups locally in the browser.</p>
+
+          <form id="waitlistForm">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" placeholder="Your name" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="role">I’m joining as</label>
+              <select id="role" name="role" required>
+                <option value="">Select one</option>
+                <option>Driver</option>
+                <option>EV Owner / Host</option>
+                <option>Investor / Partner</option>
+              </select>
+            </div>
+            <button class="button primary" type="submit">Reserve my spot</button>
+          </form>
+
+          <div id="successMessage" class="success">
+            You’re on the list. Rentric will notify you when early access opens.
+          </div>
+
+          <p class="fine-print">
+            Demo note: this page stores submissions in your browser using localStorage. Connect it later to Formspree, Supabase, Airtable, Mailchimp, or your own backend.
+          </p>
+        </div>
+
+        <div class="panel side-panel">
+          <div>
+            <div class="badge">Launch thesis</div>
+            <h3 style="margin:0 0 10px;font-size:1.8rem;">Boston-first EV access</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.7;">Start with a high-density market, recruit EV owners, and create a premium early-adopter brand around electric mobility.</p>
+          </div>
+          <ul>
+            <li><span class="dot"></span> Focused EV-only positioning</li>
+            <li><span class="dot"></span> Great fit for early host acquisition</li>
+            <li><span class="dot"></span> Strong story for investor demos</li>
+            <li><span class="dot"></span> Fast way to validate demand pre-launch</li>
+          </ul>
+          <div style="padding:18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);">
+            <div style="font-size:.9rem;color:#cdd9f5;">Suggested next move</div>
+            <div style="font-size:1.15rem;font-weight:800;margin-top:6px;">Connect this page to a real signup tool and start sending it to EV communities.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <div>
+          <h2>FAQ</h2>
+        </div>
+        <p>Answers for the first questions potential users, hosts, and partners will ask.</p>
+      </div>
+
+      <div class="grid-2 faq">
+        <div class="card">
+          <h3>Is Rentric live yet?</h3>
+          <p>Not yet. This landing page is built to collect interest, validate demand, and prepare for a launch in the Boston area.</p>
+        </div>
+        <div class="card">
+          <h3>Who should join the waitlist?</h3>
+          <p>Drivers interested in renting EVs, owners who may want to host their vehicles, and partners or investors tracking the launch.</p>
+        </div>
+        <div class="card">
+          <h3>What makes Rentric different?</h3>
+          <p>Rentric is focused only on electric vehicles, which makes the product clearer, the inventory more intentional, and the brand more differentiated.</p>
+        </div>
+        <div class="card">
+          <h3>Can this form be connected to a real backend?</h3>
+          <p>Yes. It can be wired into Formspree, Supabase, Airtable, HubSpot, Mailchimp, or a custom API with minimal changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© 2026 Rentric. EV rental marketplace concept.</div>
+      <div>Built for waitlist validation and investor demos.</div>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('waitlistForm');
+    const success = document.getElementById('successMessage');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const entry = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        role: form.role.value,
+        timestamp: new Date().toISOString()
+      };
+
+      const existing = JSON.parse(localStorage.getItem('rentric_waitlist') || '[]');
+      existing.push(entry);
+      localStorage.setItem('rentric_waitlist', JSON.stringify(existing));
+
+      form.reset();
+      success.style.display = 'block';
+      success.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  </script>
+</body>
+</html>
